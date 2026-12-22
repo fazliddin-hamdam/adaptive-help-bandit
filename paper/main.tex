@@ -13,10 +13,9 @@
 \usepackage{caption}
 \captionsetup{font=small}
 \setlength{\parindent}{1.2em}
-% Tablo satirlarini dosyadan okumak icin (tabular icinde \input yerine; ottomrule hatasini onler)
+% Tablo satirlarini dosyadan okumak icin (tabular icinde \input yerine; \bottomrule hatasini onler)
 \makeatletter
-
-ewcommand{	ablosatirlari}[1]{\@@input #1 }
+\newcommand{\tablosatirlari}[1]{\@@input #1 }
 \makeatother
 
 \title{Endüstriyel Eğitim Oyununda Oyuncu Modeli ve\\ Bağlamsal Bandit ile Adaptif Yardım:\\ Başarı, Öğrenme ve Bağımlılık Arasındaki Denge\\[4pt]
@@ -183,7 +182,7 @@ Tablo~\ref{tab:ozet} orta zorlukta üç profilin ortalamasını verir. Tam adapt
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Politika & Başarı & Hata & Yardım & Bağımlılık & Öğrenme \\\midrule
-	ablosatirlari{tables/tablo_ozet.tex}
+\tablosatirlari{tables/tablo_ozet.tex}
 \bottomrule
 \end{tabular}
 \caption{Orta zorluk, üç profilin ortalaması; tohum düzeyinde ortalama $\pm$ std ($n=10$). Hata ve yardım: senaryo başına.}\label{tab:ozet}
@@ -196,7 +195,7 @@ Tablo~\ref{tab:profil} profil ve zorluğa göre başarıyı verir. P2 dokuz hüc
 \begin{tabular}{@{}llccccc@{}}
 \toprule
 Profil & Zorluk & P0 & P1 & P2 $\pm$ GA & $p$ (P2--P0) & $d$ \\\midrule
-	ablosatirlari{tables/tablo_profil.tex}
+\tablosatirlari{tables/tablo_profil.tex}
 \bottomrule
 \end{tabular}
 \caption{Görev başarısı (tohum ortalaması). GA: \%95 güven aralığı yarı genişliği; $p$: eşleştirilmiş Wilcoxon; $d$: Cohen $d$.}\label{tab:profil}
@@ -216,7 +215,7 @@ Aynı protokol (eğitilmiş ağırlıklar, test tohumları, 3 profil $\times$ 10
 \begin{tabular}{@{}lcc@{}}
 \toprule
 Politika & Python (makale) & Unity (C\#) \\\midrule
-	ablosatirlari{tables/tablo_unity.tex}
+\tablosatirlari{tables/tablo_unity.tex}
 \bottomrule
 \end{tabular}
 \caption{Görev başarısı, orta zorluk, üç profil, test tohumları (ortalama $\pm$ std). Unity sütununda P2, Unity içinde yeniden eğitilmiş ağırlıkları kullanır.}\label{tab:unity}
@@ -239,7 +238,7 @@ Politika & Python (makale) & Unity (C\#) \\\midrule
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 Koşul (orta zorluk) & P0 & P1 & P2 & S3 \\\midrule
-	ablosatirlari{tables/tablo_stres.tex}
+\tablosatirlari{tables/tablo_stres.tex}
 \bottomrule
 \end{tabular}
 \caption{Stres testlerinde görev başarısı (ortalama $\pm$ std).}\label{tab:stres}
@@ -252,7 +251,7 @@ Koşul (orta zorluk) & P0 & P1 & P2 & S3 \\\midrule
 \begin{tabular}{@{}ccccccc@{}}
 \toprule
 $\lambda$ & $\kappa$ & Başarı & Öğrenme & Bağımlılık & Yardım & Ölçüt \\\midrule
-	ablosatirlari{tables/tablo_duyarlilik.tex}
+\tablosatirlari{tables/tablo_duyarlilik.tex}
 \bottomrule
 \end{tabular}
 \caption{P2 duyarlılık analizi (doğrulama tohumları, $\alpha=0.2$). Ölçüt: başarı $+2\cdot$öğrenme $-0.5\cdot$bağımlılık.}\label{tab:duyarlilik}
