@@ -1,147 +1,127 @@
-# Adaptive AI Mentor: Endüstriyel Eğitim Oyunu için Adaptif Yardım Politikası
+# Adaptive AI Mentor: Endüstriyel Arıza Giderme Eğitiminde Adaptif Yardım
 
-Endüstriyel bir **makine arıza giderme** eğitim oyununda, oyuncuya *ne zaman ve ne kadar yardım verileceğine* karar veren bir yapay zeka mentörünün simülasyon çalışması.
+Hidrolik pres hattında geçen bir **arıza giderme eğitim oyunu (serious game)**. Oyunda bir yapay zeka mentörü, oyuncuya **ne zaman ve ne kadar yardım edeceğine** kendisi karar verir. Mentör oyuncuyu açık bir **oyuncu modeli** (Bayesian Knowledge Tracing + hata, süre, yardım geçmişi) ile izler ve dört yardım seviyesinden birini **LinUCB bağlamsal bandit** ile seçer.
 
-Mentör, oyuncunun durumunu açık bir **oyuncu modeli** ile izler ve dört yardım seviyesinden birini **LinUCB bağlamsal bandit** algoritmasıyla seçer. Amaç, "yardım ikilemi"ni dengelemektir: çok yardım öğrenmeyi azaltır, az yardım oyuncuyu kilitler.
+> *Bilgisayar Oyunlarında Yapay Zeka* yüksek lisans dersi, Güz 2026, **Proje 5: Adaptive AI Mentor for Industrial Training**.
 
-> *Bilgisayar Oyunlarında Yapay Zeka* yüksek lisans dersi kapsamında hazırlanmıştır (Güz 2026, Proje 5: Adaptive AI Mentor for Industrial Training).
-
----
-
-## Nasıl Çalışır?
-
-![Mentör karar döngüsü](docs/img/mentor_dongusu.png)
-
-1. **Gözlem:** Oyuncu bir adımda eylem yapar. Eylemin doğru olup olmadığı ve ne kadar sürdüğü kaydedilir.
-2. **Oyuncu modeli:** Her beceri kategorisi için *Bayesian Knowledge Tracing (BKT)* ile beceri tahmini güncellenir. Bunun yanında son hatalar, tepki süresi ve yardım geçmişi de izlenir.
-3. **Bağlam vektörü (7 özellik):** sabit terim, beceri tahmini, son hata oranı, tepki süresi, yardım geçmişi, adım zorluğu, bu adımdaki yanlış sayısı.
-4. **Karar:** LinUCB her yardım seviyesini bir *kol* olarak ele alır ve en yüksek güven sınırına sahip seviyeyi seçer:
-
-   | Seviye | Yardım |
-   |:-----:|--------|
-   | 0 | Yardım yok |
-   | 1 | İpucu (ilgili göstergeyi vurgular) |
-   | 2 | Açıklayıcı ipucu (ilkeyi anlatır) |
-   | 3 | Doğrudan yönlendirme (doğru eylemi söyler) |
-
-5. **Ödül ve güncelleme:**
-
-   ```
-   r = başarı − λ · (yardım seviyesi / 3) + κ · Δ(beceri tahmini)
-   ```
-
-   Ödül yalnızca gözlenebilir büyüklüklerden hesaplanır. Sentetik öğrenenin gizli parametreleri politikaya hiçbir zaman verilmez. `A⁻¹` matrisi Sherman–Morrison formülüyle güncellenir, yani matris tersi hiç alınmaz.
-
-### Sentetik öğrenen
-
-Gerçek kullanıcı verisi kullanılmaz. Her öğrenenin beceri kategorisi başına gizli bir beceri değeri vardır:
-
-- Doğru yapma olasılığı, *beceri − zorluk* farkının sigmoidine ve seçenek sayısına bağlıdır. Yardım bu olasılığı artırır.
-- Az yardımla başarılan adımlarda öğrenme büyük, doğrudan yönlendirmeyle başarılan adımlarda küçüktür (**üretken çaba** ilkesi).
-- Yardım alındıkça **yardıma bağımlılık** artar. Bağımlılık arttıkça yardımsız başarı düşer.
-
-Üç profil vardır: **hızlı**, **orta** ve **yeni başlayan**. Zorluk da üç seviyedir: düşük / orta / yüksek (senaryo başına 4 / 6 / 8 adım, adım başına 3 / 4 / 5 seçenek).
+![Oyun ekranı](docs/img/oyun.png)
 
 ---
 
-## Karşılaştırılan Politikalar
+## Hızlı Başlangıç
 
-| Kod | Politika | Açıklama |
-|-----|----------|----------|
-| **P0** | Sabit ipucu çizelgesi | *k*. yanlışta *k*. seviye yardım verir, oyuncuya bakmaz (ana baseline) |
-| **P1** | Adaptif, oyuncu modelsiz | LinUCB, yalnızca görev bağlamını kullanır (zorluk, yanlış sayısı) |
-| **P2** | Tam adaptif mentör | LinUCB, 7 özelliğin tamamını kullanır |
-| P3–P6 | Ablation | P2'den sırasıyla beceri / son hatalar / tepki süresi / yardım geçmişi çıkarılır |
-| P7 | LinTS | Aynı bağlam ve ödülle doğrusal Thompson örnekleme |
-| S0, S3 | Sınır politikaları | Her zaman yardım yok / her zaman doğrudan yönlendirme |
+| Ne yapmak istiyorsun? | Nasıl? |
+|---|---|
+| Oyunu çalıştırmak | [Releases](../../releases) sayfasından `AdaptiveMentor_Windows.zip` dosyasını indir, aç, `AdaptiveMentor.exe`'yi çalıştır (tam ekran açılır, **Esc** ile çıkış). |
+| Unity'de açmak | Unity **6000.3.25f1** (Unity 6.3 LTS) ile `AdaptiveMentor/` klasörünü aç → `Assets/Scenes/MentorScene` → **Play**. |
+| Build almak | Unity: **File → Build Profiles → Windows** → *Scene List*'te `MentorScene` işaretli → **Build** → `Build/` klasörünü seç. |
+| Python deneylerini tekrar üretmek | Aşağıdaki [Deneyleri tekrar üretme](#deneyleri-tekrar-üretme) bölümü. |
 
-Tüm politikalar **ortak rastgele sayılarla** çalıştırılır: aynı öğrenen, aynı senaryolar ve aynı zar atışları kullanılır. Böylece sonuçlardaki farklar şanstan değil, politikadan kaynaklanır.
+### Oyundaki kontroller
 
----
+| Kontrol | İşlev |
+|---|---|
+| **Başlat / Duraklat / Adım / Sıfırla** (Boşluk / N / R) | Simülasyonu başlat, duraklat, tek deneme ilerlet, baştan başlat |
+| **1x 2x 4x 8x** (tuş 1–4) | Simülasyon hızı |
+| **Senaryo** menüsü | 10 arıza senaryosundan biri ya da hepsi (tam oturum) |
+| **Zorluk** menüsü | Düşük / Orta / Yüksek (senaryo başına 4 / 6 / 8 adım, adım başına 3 / 4 / 5 seçenek) |
+| **Öğrenen** menüsü | Sentetik öğrenci (hızlı, orta, yeni başlayan, yorulan) ya da **Ben oynuyorum** (insan oyuncu) |
+| **Politika** menüsü | P2 tam mentör, P0 sabit çizelge, P1 oyuncu modelsiz, P8 bağlamsız bandit, ablation'lar (P3–P6), S0/S3 |
+| **Mentörü eğit** | Seçili politikayı Unity içinde sıfırdan 300 oturumla eğitir; eğitim eğrisini gösterir |
+| **Toplu değerlendirme** | Tüm politikaları aynı test koşullarında karşılaştırır (3 profil × 10 tohum × 30 oturum) |
+| Sağ/orta tık sürükle, tekerlek, F | Kamerayı kaydır, yakınlaştır, başlangıç görünümüne dön |
+| Sol tık (sahnede) | Parçayı, teknisyeni ya da robot mentörü incele; insan modunda eylemi seç |
 
-## Deney Protokolü
+**İnsan oyuncu modu notu:** Mentör sentetik öğrencilerle eğitildiği için insan yanıt süreleri ayrıca ölçeklenir (1 model birimi = 20 sn) ve yalnızca bu modda bir güvenlik kuralı vardır: aynı adımda 2 yanlıştan sonra en az ipucu, 3 yanlıştan sonra en az açıklama. Kural devreye girdiğinde mentör kararı panelinde öğrenilmiş kararla birlikte yazar. Deneyler kuralsız, saf politikayla yapılmıştır.
 
-| Aşama | Tohumlar | Açıklama |
-|-------|----------|----------|
-| Eğitim | 0–99 | Politikalar çevrimdışı öğrenir (politika başına 300 episode) |
-| Doğrulama | 100–109 | `α, λ, κ` ızgara araması. Seçim ölçütü önceden sabitlendi: `başarı + 2·öğrenme − 0.5·bağımlılık` |
-| Test | 1000–1009 | Ağırlıklar dondurulur, açgözlü seçim yapılır. Her yapılandırma için 10 tohum × 30 episode |
-
-- **Stres testleri:** oturum ortasında yorulan öğrenen, tepki süresi gürültüsünün 3 katına çıkarılması
-- **İstatistik:** tohum düzeyinde ortalama ± std (n = 10), %95 güven aralığı, eşleştirilmiş Wilcoxon testi, Cohen *d*
-
----
-
-## Sonuçlar (Pilot)
-
-Orta zorluk, üç profilin ortalaması:
-
-| Politika | Başarı ↑ | Hata ↓ | Yardım | Bağımlılık ↓ | Öğrenme ↑ |
-|----------|:-----:|:----:|:-----:|:----------:|:-------:|
-| P0 Sabit    | 0.55 | 3.66 | 3.65 | 0.12 | 0.29 |
-| P1 Modelsiz | 0.68 | 2.89 | 1.18 | 0.00 | 0.28 |
-| **P2 Tam**  | **0.86** | **1.51** | 2.88 | 0.01 | 0.20 |
-| P7 LinTS    | 0.79 | 2.12 | 2.25 | 0.00 | 0.24 |
-| S0 Hep 0    | 0.56 | 3.81 | 0.00 | 0.00 | 0.31 |
-| S3 Hep 3    | 1.00 | 0.19 | 6.19 | 0.63 | 0.09 |
-
-![Profil ve zorluğa göre başarı](docs/img/basari_zorluk.png)
-
-![Bağımlılık ve öğrenme kazancı](docs/img/ablation.png)
-
-**Özet:**
-
-- Oyuncu modelli mentör (P2), sabit çizelgeye göre başarıyı **0.55 → 0.86**'ya çıkarıyor ve hata sayısını yarıdan fazla azaltıyor. Fark en çok *yeni başlayan* profilde ve *yüksek* zorlukta görülüyor.
-- P2, oyuncu modelsiz P1'den de belirgin şekilde iyi. Yani kazancın kaynağı yalnızca bandit kullanmak değil, oyuncu modelinin kendisi.
-- **Denge:** P2'nin gerçek öğrenme kazancı (0.20), sabit çizelgeninkinden (0.29) düşük. Mentör kısa vadeli başarı için fazla yardım veriyor. Bu durum ödül tasarımının sonraki aşamadaki ana konusu.
-
-> Tüm sayılar sentetik öğrenenlerden elde edilmiştir. Gerçek kullanıcılar hakkında kanıt niteliği taşımaz.
+Ekran düzeni: üstte kontrol çubuğu; ortada makine sahnesi (16 parça, 3 analog gösterge, borular, teknisyen); sağda ayarlar, görev, **mentör kararı** (4 kolun puanı ve gerekçe) ve inceleme paneli; altta robot mentör ile konuşma balonu, 6 canlı KPI ve beceri tahmini grafiği. Oturum bitince özet ekranı açılır ve deneme bazında log CSV olarak kaydedilir.
 
 ---
 
-## Kurulum ve Çalıştırma
+## Game AI Connection
+
+| Oyunlardaki rolü | Bu projedeki karşılığı |
+|---|---|
+| **Dinamik zorluk ayarı / adaptif yardım:** oyun, oyuncunun performansına göre kendini ayarlar (ör. ipucu sistemleri, adaptif öğretmen NPC'ler). | Mentör NPC, her denemeden önce yardım seviyesini (yok / ipucu / açıklama / doğrudan) oyuncuya göre seçer. |
+| **Oyuncu modelleme:** oyuncunun becerisini ve davranışını gözlemlerden tahmin etmek. | Kategori başına **BKT** beceri tahmini + son hata oranı, tepki süresi, yardım geçmişi → 7 boyutlu bağlam vektörü. |
+| **Karar verme (agent):** durumu gözle → eylem seç → eylem dünyayı değiştirir → geri bildirim al. | Durum: bağlam vektörü. Eylem: yardım seviyesi. Sonuç: teknisyenin eylemi, parça durumu, göstergeler, KPI'lar. Ödül: `r = başarı − λ·yardım/3 + κ·Δbeceri`. |
+| **Keşif–sömürü dengesi:** yeni stratejileri denerken bilinen iyiyi kullanmak. | **LinUCB**: `puan_a = θ_aᵀx + α·√(xᵀA_a⁻¹x)`; ikinci terim belirsizlik (keşif) payı. `A⁻¹` Sherman–Morrison ile güncellenir. |
+| **Kural tabanlı baseline:** sabit ipucu çizelgesi / davranış ağacı. | **P0**: k. yanlışta k. seviye yardım. Aynı test koşullarında karşılaştırılır. |
+
+---
+
+## Mimari
+
+```
+AdaptiveMentor/Assets/
+├── Scripts/Core/      Yapay zeka çekirdeği (Unity'den bağımsız saf C#)
+│   ├── PlayerModel.cs         oyuncu modeli: BKT + 7 özellikli bağlam vektörü
+│   ├── Policies.cs            P0 sabit çizelge, S0/S3, LinUCB (+ ablation maskeleri)
+│   ├── SyntheticLearner.cs    sentetik öğrenci (gizli beceri, öğrenme, bağımlılık)
+│   ├── MentorSession.cs       bir oturum: mentör kararı (Plan) → eylem sonucu (Resolve), KPI, log
+│   ├── Experiments.cs         oyun içi eğitim ve toplu değerlendirme
+│   └── SimData.cs, MiniJson.cs  config/*.json okuma
+├── Scripts/Scene/     Sahnedeki nesnelerin davranışı
+│   ├── MachinePart.cs         parça durumu (normal/belirti/arıza/onarıldı), vurgulama
+│   ├── Gauge.cs, Technician.cs, CameraController.cs, PartPicker.cs
+├── Scripts/UI/        Arayüz panelleri (MentorPanel, KpiPanel, InfoPanel, ResultPanel, LineChart, FloatText)
+├── Scripts/Game/GameManager.cs   ana döngü: düşün → yürü → uygula; buton fonksiyonları
+├── Scripts/Editor/    Yalnızca editörde çalışan sahne kurulum araçları (menü: Adaptive Mentor)
+├── StreamingAssets/   sim.json, scenarios.json, policies.json (oyun bunları okur)
+└── Art/               Kenney karakterleri ve game-icons.net ikonları (bkz. KAYNAKLAR.md)
+
+config/      sim.json (öğrenen, zorluk, BKT), scenarios.json (10 senaryo, 19 parça), experiment.json (protokol)
+sim/         Python: simülasyon, deney koşucusu, analiz, Unity'ye aktarım
+results/     deney çıktıları (CSV/JSON), tablolar ve grafikler
+```
+
+AI (Core), simülasyon/sahne (Scene) ve arayüz (UI) katmanları ayrıdır. Çekirdek Unity'ye bağımlı değildir; aynı mantık Python'da (`sim/mentor_sim.py`) da vardır ve iki uygulama aynı sonuçları verir.
+
+---
+
+## Deneyleri Tekrar Üretme
 
 Python 3.10+ gerekir.
 
 ```bash
-git clone https://github.com/fazliddin-hamdam/adaptive-help-bandit.git
-cd adaptive-help-bandit
 pip install -r requirements.txt
-
 cd sim
-python run_experiments.py   # doğrulama + test → results/*.csv, results/validation.json  (~7 dk)
-python analiz.py            # istatistik, tablolar ve grafikler → results/tables, results/figures
-python sema.py              # mentör döngüsü diyagramı
+python run_experiments.py   # doğrulama + test → results/*.csv, validation.json, policies.json, zaman_cizelgesi.csv (~10 dk)
+python analiz.py            # istatistik, LaTeX tabloları, grafikler → results/tables, results/figures
+python export_unity.py      # config + eğitilmiş ağırlıkları Unity'ye kopyalar (StreamingAssets)
 ```
 
-`analiz.py`, istatistik tablolarını LaTeX biçiminde (`results/tables/*.tex`) ve grafikleri PDF/PNG olarak üretir.
+- **Protokol** (`config/experiment.json`): eğitim tohumları 0–99 (politika başına 300 oturum), doğrulama 100–109 (`α, λ, κ` ızgara araması, ölçüt deneyden önce sabitlendi: `başarı + 2·öğrenme − 0.5·bağımlılık`), test 1000–1009 (10 tohum × 30 oturum × 3 profil × 3 zorluk, ağırlıklar donuk).
+- **Ortak rastgele sayılar:** aynı (tohum, oturum, profil) için tüm politikalar aynı öğrenciyi ve aynı zar atışlarını görür.
+- **İstatistik:** tohum düzeyinde ortalama ± std, %95 GA, eşleştirilmiş Wilcoxon, Cohen *d*.
+- **Stres testleri:** oturum ortasında yorulan öğrenci, 3× tepki süresi gürültüsü. **Duyarlılık:** λ × κ ızgarası (yalnızca doğrulama tohumları).
+- **Unity içinde tekrar:** oyundaki *Toplu değerlendirme* aynı protokolü C# ile çalıştırır ve CSV yazar (`results/unity/`).
 
-## Proje Yapısı
+### Sonuçlar (orta zorluk, 3 profil ortalaması, test tohumları)
 
-```
-adaptive-help-bandit/
-├── sim/
-│   ├── mentor_sim.py        # sentetik öğrenen, oyuncu modeli (BKT), politikalar (Sabit, LinUCB, LinTS), oturum döngüsü
-│   ├── run_experiments.py   # hiperparametre doğrulaması ve test koşuları → CSV
-│   ├── analiz.py            # güven aralığı, Wilcoxon, Cohen d, tablo ve grafikler
-│   └── sema.py              # mentör karar döngüsü diyagramı
-├── docs/img/                # README görselleri
-├── results/                 # betikler çalışınca oluşur (git'e eklenmez)
-└── requirements.txt
-```
+| Politika | Başarı ↑ | Hata/sen. ↓ | İpucu/sen. | Bağımlılık ↓ | Öğrenme ↑ | Unity (C#) başarı |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| P0 Sabit çizelge | 0.55 | 3.66 | 3.65 | 0.12 | 0.29 | 0.57 |
+| P1 Oyuncu modelsiz | 0.68 | 2.89 | 1.18 | 0.00 | 0.28 | 0.68 |
+| **P2 Tam mentör** | **0.86** | **1.51** | 2.88 | 0.01 | 0.20 | **0.87** |
+| P8 Bağlamsız bandit | 0.56 | 3.81 | 0.00 | 0.00 | 0.31 | 0.57 |
+| S3 Hep doğrudan | 1.00 | 0.19 | 6.19 | 0.63 | 0.09 | 1.00 |
 
-## Sonraki Adımlar
+Tüm sayılar sentetik öğrencilerden elde edilmiştir; gerçek kullanıcılar için kanıt değildir. Ayrıntılı tartışma makalededir.
 
-- Yapay zeka çekirdeğinin Unity (C#) tarafına taşınması: 10 senaryo menüsü, mentör paneli, KPI'lar
-- Gerçek öğrenmeyi dolaylı ölçen bir ödül terimi ve `λ, κ` duyarlılık analizi
-- Bağlamsız (çok kollu) bandit baseline'ı
+### Loglar
 
-## Kaynaklar
+Oyun her oturumun sonunda deneme bazında bir CSV yazar (`%USERPROFILE%/AppData/LocalLow/<şirket>/AdaptiveMentor/logs/`): senaryo, adım, bağlam vektörü, 4 kolun puanı, seçilen yardım seviyesi ve ipucu metni, oyuncunun eylemi, doğru/yanlış, süre, beceri tahmini (önce/sonra), gerçek beceri, ödül. Bu loglar föyün istediği *hint-policy ve mastery zaman çizelgesi*dir.
 
-- Li, L., Chu, W., Langford, J., Schapire, R. E. (2010). *A contextual-bandit approach to personalized news article recommendation.* WWW.
-- Agrawal, S., Goyal, N. (2013). *Thompson sampling for contextual bandits with linear payoffs.* ICML.
-- Corbett, A. T., Anderson, J. R. (1994). *Knowledge tracing: Modeling the acquisition of procedural knowledge.* UMUAI.
-- Koedinger, K. R., Aleven, V. (2007). *Exploring the assistance dilemma in experiments with Cognitive Tutors.* Educational Psychology Review.
+---
+
+## Kaynaklar, Lisanslar ve Beyan
+
+- **Görseller:** Kenney *Toon Characters 1* (CC0) ve game-icons.net ikonları (CC BY 3.0). Dosya dosya yazar ve link listesi: [KAYNAKLAR.md](KAYNAKLAR.md).
+- **Kod ve senaryolar:** bu proje için yazılmıştır. Endüstriyel senaryolar kurgusaldır; gerçek firma verisi kullanılmamıştır.
+- **Yapay zeka desteği:** kodun ve metnin hazırlanmasında yapay zeka asistanından destek alınmıştır; tasarım kararları, sonuçlar ve metin yazar tarafından gözden geçirilmiştir.
+
+**Algoritma kaynakları:** Li vd. (2010) LinUCB; Corbett & Anderson (1994) Knowledge Tracing; Koedinger & Aleven (2007) *assistance dilemma*.
 
 ---
 
