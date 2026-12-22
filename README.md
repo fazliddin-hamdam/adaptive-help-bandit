@@ -88,6 +88,7 @@ pip install -r requirements.txt
 cd sim
 python run_experiments.py   # doğrulama + test → results/*.csv, validation.json, policies.json, zaman_cizelgesi.csv (~10 dk)
 python analiz.py            # istatistik, LaTeX tabloları, grafikler → results/tables, results/figures
+python istatistik.py        # P2'nin eşleştirilmiş karşılaştırması: fark, %95 GA, Wilcoxon, Cohen d, Holm
 python export_unity.py      # config + eğitilmiş ağırlıkları Unity'ye kopyalar (StreamingAssets)
 ```
 

@@ -28,7 +28,7 @@ Bilgisayar Oyunlarında Yapay Zeka --- Yüksek Lisans Dönem Projesi, Güz 2026}
 \maketitle
 
 \begin{abstract}
-Eğitim oyunlarında çözümü sürekli söyleyen bir mentör öğrenmeyi azaltır, hiç yardım etmeyen bir mentör ise oyuncuyu kilitler. Bu çalışmada, endüstriyel bir hidrolik pres hattında geçen arıza giderme oyununda ``ne zaman ve ne kadar yardım?'' sorusu bağlamsal bandit problemi olarak ele alınmıştır. Mentör, oyuncuyu bilgi izleme (BKT) tabanlı beceri tahmini, son hata oranı, tepki süresi ve yardım geçmişinden oluşan açık bir oyuncu modeliyle izler; dört yardım seviyesinden (yardım yok, ipucu, açıklayıcı ipucu, doğrudan yönlendirme) birini LinUCB ile seçer. Sistem, 10 senaryo, 19 etkileşimli parça ve canlı KPI'lar içeren bir Unity oyunu olarak gerçeklenmiş; deneyler üç sentetik öğrenen profili ve üç zorluk seviyesinde, eğitim/doğrulama/test tohumları ayrılarak, yapılandırma başına 10 tohum $\times$ 30 oturumla yürütülmüştür. Tam adaptif mentör, sabit ipucu çizelgesine göre görev başarısını $0.55$'ten $0.86$'ya çıkarmış ve hata sayısını yarıdan fazla azaltmıştır; oyuncu modelsiz ($0.68$) ve bağlamsız ($0.56$) bandit politikaları belirgin biçimde geride kalmıştır. Aynı protokol Unity içinde C\# ile bağımsız olarak tekrarlanmış ve aynı sonuçlar elde edilmiştir ($0.87$). Buna karşın adaptif mentörün gerçek öğrenme kazancı sabit çizelgeninkinden düşüktür ($0.20$ ve $0.29$). Analiz, bunun ana nedeninin yardımlı doğru cevapların beceri tahminini şişirmesi (``ustalık yanılsaması'') ve ödüldeki beceri artışı teriminin bu yanılsamayı ödüllendirmesi olduğunu göstermektedir. Duyarlılık analizi, yardım maliyeti katsayısının bağımlılığı belirleyen ana parametre olduğunu ortaya koymaktadır.
+Eğitim oyunlarında çözümü sürekli söyleyen bir mentör öğrenmeyi azaltır, hiç yardım etmeyen bir mentör ise oyuncuyu kilitler. Bu çalışmada, endüstriyel bir hidrolik pres hattında geçen arıza giderme oyununda ``ne zaman ve ne kadar yardım?'' sorusu bağlamsal bandit problemi olarak ele alınmıştır. Mentör, oyuncuyu bilgi izleme (BKT) tabanlı beceri tahmini, son hata oranı, tepki süresi ve yardım geçmişinden oluşan açık bir oyuncu modeliyle izler; dört yardım seviyesinden (yardım yok, ipucu, açıklayıcı ipucu, doğrudan yönlendirme) birini LinUCB ile seçer. Sistem, 10 senaryo, 19 etkileşimli parça ve canlı KPI'lar içeren bir Unity oyunu olarak gerçeklenmiş; deneyler üç sentetik öğrenen profili ve üç zorluk seviyesinde, eğitim/doğrulama/test tohumları ayrılarak, yapılandırma başına 10 tohum $\times$ 30 oturumla yürütülmüştür. Tam adaptif mentör, sabit ipucu çizelgesine göre görev başarısını $0.55$'ten $0.86$'ya çıkarmış ve hata sayısını yarıdan fazla azaltmıştır; oyuncu modelsiz ($0.68$) ve bağlamsız ($0.56$) bandit politikaları belirgin biçimde geride kalmıştır. Eşleştirilmiş Wilcoxon testleri (Holm düzeltmeli) bu farkların hepsinin anlamlı olduğunu ve P2'nin sabit çizelgeden dokuz profil--zorluk hücresinin yedisinde üstün, hiçbirinde geride olmadığını göstermiştir. Aynı protokol Unity içinde C\# ile bağımsız olarak tekrarlanmış ve aynı sonuçlar elde edilmiştir ($0.87$). Buna karşın adaptif mentörün gerçek öğrenme kazancı sabit çizelgeninkinden düşüktür ($0.20$ ve $0.29$). Analiz, bunun ana nedeninin yardımlı doğru cevapların beceri tahminini şişirmesi (``ustalık yanılsaması'') ve ödüldeki beceri artışı teriminin bu yanılsamayı ödüllendirmesi olduğunu göstermektedir. Duyarlılık analizi, yardım maliyeti katsayısının bağımlılığı belirleyen ana parametre olduğunu ortaya koymaktadır.
 
 \medskip\noindent\textbf{Anahtar kelimeler:} adaptif mentör, bağlamsal bandit, LinUCB, bilgi izleme, oyuncu modelleme, ciddi oyun, yardım ikilemi, Unity.
 \end{abstract}
@@ -207,6 +207,36 @@ Profil & Zorluk & P0 & P1 & P2 $\pm$ GA & $p$ (P2--P0) & $d$ \\\midrule
 \caption{Profil ve zorluğa göre görev başarısı (hata çubukları: \%95 GA).}\label{fig:basari}
 \end{figure}
 
+\subsection{İstatistiksel karşılaştırma}
+Önerilen yöntemin üstünlüğünü sınamak için P2, aynı test tohumlarında (aynı sentetik öğrenciler ve aynı zar atışları) diğer her politikayla eşleştirilmiş olarak karşılaştırılmıştır. Birim tohumdur ($n=10$; her değer 3 profil $\times$ 30 oturumun ortalamasıdır). Fark için $t$ dağılımıyla \%95 güven aralığı, eşleştirilmiş Wilcoxon işaretli sıra testi ve eşleştirilmiş Cohen $d$ raporlanmış; her metrikte on karşılaştırma için Holm düzeltmesi uygulanmıştır. $n=10$'da Wilcoxon'un ulaşabileceği en küçük çift yönlü $p$ değeri $0.002$ olduğundan, Holm düzeltmeli en küçük değer $0.020$'dir.
+
+Tablo~\ref{tab:istatistik}'e göre P2; sabit çizelgeden ($+0.31$, \%95 GA $[0.30,\,0.32]$), oyuncu modelsiz bandit'ten ($+0.19$) ve bağlamsız bandit'ten ($+0.31$) anlamlı olarak daha başarılıdır (Holm $p=0.020$, $d>10$) ve senaryo başına hatayı $1.4$--$2.3$ azaltır. Beceri, son hata ve tepki süresi özelliklerini çıkaran ablation'lara göre de anlamlı üstündür ($+0.05$, $+0.05$, $+0.19$). Buna karşılık P2, aynı bağlamı kullanan LinTS'ten (P7, $-0.01$) ve yardım geçmişi çıkarılmış P6'dan ($-0.02$) küçük ama anlamlı farkla geridedir. Yani istatistiksel üstünlük tek başına LinUCB'ye değil, \emph{oyuncu modeli kullanan bağlamsal bandit} yaklaşımına aittir. S3 başarıda P2'den yüksektir, ancak bağımlılığı $0.63$ artırıp öğrenmeyi $0.12$ düşürür. Gerçek öğrenme kazancında P2, S3 dışındaki politikaların çoğundan anlamlı olarak düşüktür (Bölüm~\ref{sec:tartisma}). P2'nin bağımlılığı P1 ve P8'den istatistiksel olarak yüksek olsa da fark pratikte ihmal edilebilirdir ($+0.003$ ile $+0.007$).
+
+\begin{table}[h]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Rakip politika & Başarı farkı [\%95 GA] & $p_{\text{Holm}}$ & $d$ & Hata farkı & Bağımlılık farkı & Öğrenme farkı \\\midrule
+\tablosatirlari{tables/tablo_istatistik.tex}
+\bottomrule
+\end{tabular}}
+\caption{P2 ile diğer politikaların eşleştirilmiş karşılaştırması (orta zorluk, üç profil; fark = P2 $-$ rakip; $n=10$ tohum). $^{*}$: Holm düzeltmeli Wilcoxon $p<0.05$. Başarı ve öğrenmede pozitif, hata ve bağımlılıkta negatif fark P2 lehinedir.}\label{tab:istatistik}
+\end{table}
+
+Tablo~\ref{tab:istatistik_profil}, başarı farkını profil ve zorluğa göre ayırır. P2, sabit çizelgeden dokuz hücrenin yedisinde anlamlı olarak üstündür ve hiçbirinde anlamlı olarak geride değildir; fark yalnızca kolay görevlerde (hızlı--düşük, orta--düşük) anlamsızdır. Oyuncu modelsiz bandit'e göre sekiz hücrede anlamlı üstün, birinde (hızlı--orta, $-0.02$) anlamlı geridedir. Fark öğrenci zayıfladıkça ve zorluk arttıkça büyür (yeni başlayan, yüksek zorluk: $+0.94$).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Profil & Zorluk & P2 $-$ P0 [\%95 GA] & $p_{\text{Holm}}$ & P2 $-$ P1 [\%95 GA] & $p_{\text{Holm}}$ \\\midrule
+\tablosatirlari{tables/tablo_istatistik_profil.tex}
+\bottomrule
+\end{tabular}
+\caption{Profil ve zorluğa göre görev başarısı farkı ($n=10$ tohum; Holm düzeltmesi 18 karşılaştırma üzerinden). $^{*}$: P2 anlamlı üstün; $^{\dagger}$: P2 anlamlı geride.}\label{tab:istatistik_profil}
+\end{table}
+
 \subsection{Unity içinde bağımsız tekrar}
 Aynı protokol (eğitilmiş ağırlıklar, test tohumları, 3 profil $\times$ 10 tohum $\times$ 30 oturum) Unity oyununun içindeki C\# çekirdeğiyle, farklı bir rastgele sayı üreticisiyle yeniden koşturulmuştur. Tablo~\ref{tab:unity}, iki uygulamanın başarı oranlarının $0.02$ içinde örtüştüğünü göstermektedir. Ayrıca mentör Unity içinde sıfırdan 300 oturumla yeniden eğitildiğinde benzer sonuç alınmıştır (başarı $0.87\pm0.01$); eğitim sırasındaki 30'luk dilimlerde başarı $0.85$'ten $0.90$'a, hata $1.7$'den $1.4$'e gelmiştir.
 
@@ -264,8 +294,8 @@ $\lambda$ & $\kappa$ & Başarı & Öğrenme & Bağımlılık & Yardım & Ölçü
 \end{figure}
 
 % ======================================================================
-\section{Tartışma}
-\textbf{Hipotezlerin durumu.} H1 kısmen desteklendi: başarı, hata ve bağımlılık iyileşti, ancak gerçek öğrenme kazancı kötüleşti. H2 desteklendi: P2 hem oyuncu modelsiz (P1) hem bağlamsız (P8) bandit'ten üstündür; bağlamsız bandit'in bu ortamda işe yaramaması, \citet{schmucker2025}'in büyük ölçekli bulgusunun aksine burada kişiselleştirmenin gerekli olduğunu gösterir (ortamlar arasındaki fark, profillerin bilerek çok farklı seçilmesinden kaynaklanabilir). H3 desteklenmedi: en büyük katkı tepki süresinden geldi, yardım geçmişi faydalı bulunmadı. H4 kısmen desteklendi: avantaj zorlukla büyüdü, ancak hızlı profilin yüksek zorluğunda da belirgin fark vardır. H5 desteklendi.
+\section{Tartışma}\label{sec:tartisma}
+\textbf{Hipotezlerin durumu.} H1 kısmen desteklendi: başarı, hata ve bağımlılık iyileşti, ancak gerçek öğrenme kazancı kötüleşti. H2 desteklendi: P2 hem oyuncu modelsiz (P1, $+0.19$) hem bağlamsız (P8, $+0.31$) bandit'ten anlamlı olarak üstündür (Holm $p=0.020$, $d>10$); bağlamsız bandit'in bu ortamda işe yaramaması, \citet{schmucker2025}'in büyük ölçekli bulgusunun aksine burada kişiselleştirmenin gerekli olduğunu gösterir (ortamlar arasındaki fark, profillerin bilerek çok farklı seçilmesinden kaynaklanabilir). H3 desteklenmedi: en büyük katkı tepki süresinden geldi, yardım geçmişi faydalı bulunmadı. H4 kısmen desteklendi: avantaj zorlukla büyüdü, ancak hızlı profilin yüksek zorluğunda da belirgin fark vardır. H5 desteklendi.
 
 \textbf{Başarısızlık analizi: ustalık yanılsaması.} Adaptif mentörün öğrenmeyi neden azalttığını anlamak için deneme bazında zaman çizelgeleri incelendi (Şekil~\ref{fig:zaman}). Yeni başlayan öğrenende P2 denemelerin \%84'ünde doğrudan yönlendirme vermektedir. Her yardımlı doğru cevaptan sonra BKT tahmini, öğrenme geçişi ($P(T)=0.15$) nedeniyle yükselmeye devam eder; tahmin $0.95$'e çıkarken gizli gerçek beceri $\approx0.3$'te kalır. Orta zorlukta yeni başlayanlar için tahmin ile gerçek beceri arasındaki ortalama fark P2'de $0.41$, S3'te $0.47$, P0'da ise yalnızca $0.01$'dir. Ödüldeki $\kappa\cdot\Delta\hat{L}$ terimi bu şişmeyi ödüllendirdiği için mentör, öğrenmeyi gerçekten artıran az yardım yerine tahmini hızla yükselten doğrudan yönlendirmeyi öğrenmektedir. Yardımlı cevapların tahmin olasılığını artırmak bu etkiyi azaltmış ama ortadan kaldırmamıştır.
 
@@ -296,7 +326,7 @@ $\lambda$ & $\kappa$ & Başarı & Öğrenme & Bağımlılık & Yardım & Ölçü
 Bu çalışmada endüstriyel bir arıza giderme oyununda yardım seviyesini seçen, açık oyuncu modelli bir LinUCB mentörü Unity'de oynanabilir bir oyun olarak geliştirilmiş ve kontrollü bir simülasyonla değerlendirilmiştir. Mentör sabit çizelgeye, oyuncu modelsiz ve bağlamsız bandit politikalarına göre görev başarısını belirgin biçimde artırmış, hata ve bağımlılığı azaltmıştır; sonuçlar Python ve Unity'deki iki bağımsız uygulamada tekrar edilmiştir. Bununla birlikte mentör, ödüldeki beceri tahmini teriminin yol açtığı ustalık yanılsaması nedeniyle yeni başlayanlara fazla doğrudan yönlendirme vermekte ve gerçek öğrenmeyi azaltmaktadır. Gelecek çalışmalar için öneriler: gerçek öğrenmeyi dolaylı ölçen bir ödül terimi, yardımlı cevapları ayrı modelleyen bir beceri tahmini, doğrusal olmayan bir politika (ör. PPO ile karşılaştırma) ve etik onaylı küçük bir kullanıcı çalışması.
 
 \section*{Kod ve Veri Erişilebilirliği}
-Unity projesi, C\# ve Python kaynak kodu, yapılandırmalar (\texttt{config/*.json}), ham sonuçlar (CSV/JSON), tablo ve grafik üretim betikleri ve Windows build'i şu depoda paylaşılmaktadır: \url{https://github.com/fazliddin-hamdam/adaptive-help-bandit}. Makaledeki tüm tablo ve grafikler \texttt{sim/analiz.py} ile \texttt{results/} klasöründeki CSV dosyalarından üretilmiştir. Kullanılan görsellerin kaynak ve lisansları \texttt{KAYNAKLAR.md} dosyasındadır.
+Unity projesi, C\# ve Python kaynak kodu, yapılandırmalar (\texttt{config/*.json}), ham sonuçlar (CSV/JSON), tablo ve grafik üretim betikleri ve Windows build'i şu depoda paylaşılmaktadır: \url{https://github.com/fazliddin-hamdam/adaptive-help-bandit}. Makaledeki tüm tablo ve grafikler \texttt{sim/analiz.py} ve \texttt{sim/istatistik.py} ile \texttt{results/} klasöründeki CSV dosyalarından üretilmiştir. Kullanılan görsellerin kaynak ve lisansları \texttt{KAYNAKLAR.md} dosyasındadır.
 
 \section*{Yapay Zeka Desteği Beyanı}
 Bu çalışmada kodun, metnin ve kaynak taramasının hazırlanmasında yapay zeka asistanından destek alınmıştır. Yöntem tasarımı, deney protokolü, sonuçlar ve metnin tamamı yazar tarafından gözden geçirilmiş ve doğrulanmıştır.
