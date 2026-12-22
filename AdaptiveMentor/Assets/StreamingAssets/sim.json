@@ -1,0 +1,19 @@
+{
+  "_aciklama": "Sentetik ogrenen, oyuncu modeli ve senaryo yapisi. Python simulasyonu ve Unity oyunu ayni dosyayi okur.",
+  "n_categories": 5,
+  "n_scenarios": 10,
+  "max_attempts": 4,
+  "help_boost": [0.0, 0.25, 0.55, 0.95],
+  "learn_mult": [1.0, 0.9, 0.6, 0.2],
+  "profiles": {
+    "hizli": {"s0": 0.70, "lr": 0.12, "dep0": 0.05},
+    "orta":  {"s0": 0.50, "lr": 0.08, "dep0": 0.20},
+    "yeni":  {"s0": 0.25, "lr": 0.05, "dep0": 0.45}
+  },
+  "difficulties": {
+    "dusuk":  {"steps": 4, "opts": 3, "shift": 0.00},
+    "orta":   {"steps": 6, "opts": 4, "shift": 0.10},
+    "yuksek": {"steps": 8, "opts": 5, "shift": 0.20}
+  },
+  "bkt": {"p_init": 0.3, "p_learn": 0.15, "slip": 0.1, "guess": 0.2}
+}

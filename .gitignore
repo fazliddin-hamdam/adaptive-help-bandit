@@ -5,10 +5,29 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 
-# Betiklerin urettigi ciktilar
-results/
+# Unity (AdaptiveMentor projesi): yeniden üretilebilen klasörler
+AdaptiveMentor/[Ll]ibrary/
+AdaptiveMentor/[Tt]emp/
+AdaptiveMentor/[Oo]bj/
+AdaptiveMentor/[Ll]ogs/
+AdaptiveMentor/[Uu]ser[Ss]ettings/
+AdaptiveMentor/[Bb]uild/
+AdaptiveMentor/[Bb]uilds/
+AdaptiveMentor/MemoryCaptures/
+AdaptiveMentor/.vs/
+AdaptiveMentor/*.csproj
+AdaptiveMentor/*.sln
+AdaptiveMentor/*.slnx
+*.pidb
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
 
-# Sistem / editor
+# Windows build çıktısı (GitHub Release olarak yüklenir)
+Build/
+
+# Sistem / editör
 .DS_Store
 Thumbs.db
 desktop.ini
