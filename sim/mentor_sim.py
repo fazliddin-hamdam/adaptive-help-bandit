@@ -1,24 +1,20 @@
-"""Pilot simulasyon: sentetik ogrenen, oyuncu modeli (BKT) ve LinUCB / LinTS mentor politikalari.
+"""Simulasyon: sentetik ogrenen, oyuncu modeli (BKT) ve LinUCB / LinTS mentor politikalari.
 Harici ML kutuphanesi kullanilmaz; yalnizca numpy ve scipy.
+Sabitler config/sim.json dosyasindan okunur (Unity oyunu da ayni dosyayi kullanir).
 """
+import json
+from pathlib import Path
 import numpy as np
 from scipy.special import expit
 
-CATS = 5                                   # beceri kategorisi (her biri 2 senaryo)
-N_SCEN = 10                                # senaryo sayisi
-HELP_BOOST = np.array([0.0, 0.25, 0.55, 0.95])   # yardim seviyesinin basari olasiligina etkisi
-LEARN_MULT = np.array([1.0, 0.9, 0.6, 0.2])      # yuksek yardim = dusuk ogrenme (uretken caba)
-PROFILES = {                               # sentetik ogrenen profilleri
-    "hizli": dict(s0=0.70, lr=0.12, dep0=0.05),
-    "orta":  dict(s0=0.50, lr=0.08, dep0=0.20),
-    "yeni":  dict(s0=0.25, lr=0.05, dep0=0.45),
-}
-DIFFS = {                                  # zorluk seviyeleri: adim sayisi, secenek sayisi, zorluk kaymasi
-    "dusuk":  dict(steps=4, opts=3, shift=0.00),
-    "orta":   dict(steps=6, opts=4, shift=0.10),
-    "yuksek": dict(steps=8, opts=5, shift=0.20),
-}
-MAX_ATT = 4                                # bir adimda en fazla 4 deneme (yardim 0..3)
+CFG = json.loads((Path(__file__).resolve().parent.parent / "config" / "sim.json").read_text(encoding="utf8"))
+CATS = CFG["n_categories"]                 # beceri kategorisi (her biri 2 senaryo)
+N_SCEN = CFG["n_scenarios"]                # senaryo sayisi
+HELP_BOOST = np.array(CFG["help_boost"])   # yardim seviyesinin basari olasiligina etkisi
+LEARN_MULT = np.array(CFG["learn_mult"])   # yuksek yardim = dusuk ogrenme (uretken caba)
+PROFILES = CFG["profiles"]                 # sentetik ogrenen profilleri
+DIFFS = CFG["difficulties"]                # zorluk seviyeleri: adim sayisi, secenek sayisi, zorluk kaymasi
+MAX_ATT = CFG["max_attempts"]              # bir adimda en fazla 4 deneme (yardim 0..3)
 
 # ---------------------------------------------------------------- sentetik ogrenen
 class Learner:
@@ -53,7 +49,7 @@ class Learner:
 
 # ---------------------------------------------------------------- oyuncu modeli (BKT + ozellikler)
 class PlayerModel:
-    P_INIT, P_LEARN, SLIP, GUESS = 0.3, 0.15, 0.1, 0.2
+    P_INIT, P_LEARN, SLIP, GUESS = (CFG["bkt"][k] for k in ("p_init", "p_learn", "slip", "guess"))
 
     def __init__(self):
         self.L = np.full(CATS, self.P_INIT)                # beceri bilme olasiligi
@@ -123,6 +119,7 @@ MASKS = {
     "P4": [0, 1, 3, 4, 5, 6],                              # son hatalar cikarildi
     "P5": [0, 1, 2, 4, 5, 6],                              # tepki suresi cikarildi
     "P6": [0, 1, 2, 3, 5, 6],                              # yardim gecmisi cikarildi
+    "P8": [0],                                            # baglamsiz bandit (yalnizca sabit terim = UCB)
 }
 def make_policy(name, alpha=0.3, seed=0):
     if name == "P0": return FixedPolicy()
@@ -135,7 +132,7 @@ def make_policy(name, alpha=0.3, seed=0):
 def step_difficulty(sc, st, shift):
     return float(np.clip(0.2 + 0.6 * ((sc * 7 + st * 3) % 10) / 9 + shift, 0.05, 0.95))
 
-def run_session(policy, learner, diff, U, Z, lam=0.3, kappa=1.0, update=False):
+def run_session(policy, learner, diff, U, Z, lam=0.3, kappa=1.0, update=False, log=None):
     cfg = DIFFS[diff]; pm = PlayerModel()
     errs = succ = hints = att_n = time_sum = 0.0
     dep_help = dep_tot = 0
@@ -148,7 +145,13 @@ def run_session(policy, learner, diff, U, Z, lam=0.3, kappa=1.0, update=False):
                 x = pm.context(c, d, wrong)
                 h = policy.act(x, wrong)
                 ok, t, p0 = learner.attempt(c, d, cfg["opts"], h, U[sc, st, wrong], Z[sc, st, wrong])
+                L_before = float(pm.L[c])
                 delta = pm.update(c, ok, h, t)
+                if log is not None:                          # yardim politikasi ve beceri zaman cizelgesi
+                    log.append(dict(senaryo=sc, adim=st, deneme=wrong, kategori=c, zorluk_adim=round(d, 3),
+                                    yardim=h, dogru=int(ok), sure=round(t, 3), beceri_tahmin_once=round(L_before, 4),
+                                    beceri_tahmin=round(float(pm.L[c]), 4), gercek_beceri=round(float(learner.s[c]), 4),
+                                    bagimlilik_gizli=round(learner.dep, 4)))
                 if update and policy.learns:
                     policy.update(x, h, float(ok) - lam * h / 3 + kappa * delta)
                 time_sum += t; att_n += 1; hints += (h >= 1)
@@ -170,13 +173,19 @@ def make_episode(seed, ep, profile, diff, tired=False, tnoise=0.1, pname=None):
     r = np.random.default_rng(key + [1])
     return L, r.random((N_SCEN, 8, MAX_ATT)), r.standard_normal((N_SCEN, 8, MAX_ATT))
 
-def train(name, diff, alpha, lam, kappa, n_ep=150):
+def train(name, diff, alpha, lam, kappa, n_ep=150, n_seeds=100):
     pol = make_policy(name, alpha, seed=1)
     if not pol.learns: return pol
-    for ep in range(n_ep):                                   # egitim tohumlari 0-99
+    for ep in range(n_ep):                                   # egitim tohumlari 0..n_seeds-1
         prof = list(PROFILES)[ep % 3]
-        L, U, Z = make_episode(ep % 100, ep, prof, diff)
+        L, U, Z = make_episode(ep % n_seeds, ep, prof, diff)
         run_session(pol, L, diff, U, Z, lam, kappa, update=True)
     if hasattr(pol, "alpha"): pol.alpha = 0.0 if name != "P7" else pol.alpha   # test: agirliklar donuk, acgozlu
     return pol
 
+def export_policy(pol):
+    """Egitilmis politikanin agirliklari (Unity oyununa aktarilir)."""
+    if not getattr(pol, "learns", False):
+        return None
+    return dict(tip="LinTS" if isinstance(pol, LinTS) else "LinUCB", mask=[int(i) for i in pol.m], alpha=float(pol.alpha),
+                Ainv=[A.round(8).tolist() for A in pol.Ainv], b=[v.round(8).tolist() for v in pol.b])

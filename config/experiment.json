@@ -1,0 +1,18 @@
+{
+  "_aciklama": "Deney protokolu: tohumlar, politikalar, hiperparametre izgarasi ve secim olcutu (deneyden once sabitlendi).",
+  "policies": ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "S0", "S3"],
+  "learning_policies": ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"],
+  "seeds_train": [0, 100],
+  "seeds_val": [100, 110],
+  "seeds_test": [1000, 1010],
+  "n_train_episodes": 300,
+  "n_val_episodes": 3,
+  "n_test_episodes": 30,
+  "grid": {"alpha": [0.2, 0.6], "lam": [0.1, 0.3, 0.6], "kappa": [0.5, 1.0, 2.0]},
+  "criterion": {"basari": 1.0, "ogrenme": 2.0, "bagimlilik": -0.5},
+  "stress_tests": [
+    {"label": "yorulan",   "profile": "orta", "difficulty": "orta", "tired": true,  "tnoise": 0.1},
+    {"label": "gurultu3x", "profile": "orta", "difficulty": "orta", "tired": false, "tnoise": 0.3}
+  ],
+  "timeline_log": {"seed": 1000, "episodes": 3}
+}

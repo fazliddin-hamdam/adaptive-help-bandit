@@ -32,7 +32,7 @@ def compare(a, b, prof, diff, k):
 # --- Ozet: orta zorluk, tum 3 profil birlikte (profil ortalamasi)
 prof3 = ["hizli", "orta", "yeni"]
 names = {"P0": "P0 Sabit", "P1": "P1 Modelsiz", "P2": "P2 Tam", "P3": "P3 -beceri", "P4": "P4 -hata",
-         "P5": "P5 -sure", "P6": "P6 -yardim", "P7": "P7 LinTS", "S0": "S0 Hep 0", "S3": "S3 Hep 3"}
+         "P5": "P5 -sure", "P6": "P6 -yardim", "P7": "P7 LinTS", "P8": "P8 Baglamsiz", "S0": "S0 Hep 0", "S3": "S3 Hep 3"}
 lines = []
 for diff in ["orta"]:
     for p in names:
@@ -93,4 +93,45 @@ for a, k, t in zip(ax, ["bagimlilik", "ogrenme"], ["Yardıma bağımlılık", "G
 plt.tight_layout(); save("ablation")
 print(open(TAB / "tablo_ozet.tex", encoding="utf8").read()); print(); print(open(TAB / "tablo_profil.tex", encoding="utf8").read()); print(); print(open(TAB / "tablo_stres.tex", encoding="utf8").read())
 
+# --- Duyarlilik: lambda ve kappa (yalnizca dogrulama tohumlari; test verisi kullanilmaz)
+import json
+grid = pd.DataFrame(json.load(open(RES / "validation.json", encoding="utf8"))["grid"])
+g2 = grid[(grid.politika == "P2") & (grid.alpha == 0.2)]
+fig, ax = plt.subplots(1, 3, figsize=(9, 2.6))
+for a, k, t in zip(ax, ["basari", "ogrenme", "bagimlilik"], ["Başarı", "Gerçek öğrenme", "Bağımlılık"]):
+    m = g2.pivot(index="lam", columns="kappa", values=k)
+    im = a.imshow(m.values, cmap="viridis", origin="lower", aspect="auto")
+    a.set_xticks(range(len(m.columns))); a.set_xticklabels(m.columns); a.set_xlabel("κ")
+    a.set_yticks(range(len(m.index))); a.set_yticklabels(m.index); a.set_ylabel("λ"); a.set_title(t)
+    for i in range(m.shape[0]):
+        for j in range(m.shape[1]):
+            a.text(j, i, f"{m.values[i, j]:.2f}", ha="center", va="center", color="w", fontsize=7)
+plt.tight_layout(); save("duyarlilik")
+lines = [f"{r.lam:.1f} & {r.kappa:.1f} & {r.basari:.2f} & {r.ogrenme:.2f} & {r.bagimlilik:.2f} & {r.ipucu:.1f} & {r.score:.3f} \\\\"
+         for r in g2.sort_values(["lam", "kappa"]).itertuples()]
+open(TAB / "tablo_duyarlilik.tex", "w", encoding="utf8").write("\n".join(lines))
 
+# --- Zaman cizelgesi: yeni baslayan ogrenci, orta zorluk, ilk test episode'u (P0 ve P2)
+tl = pd.read_csv(RES / "zaman_cizelgesi.csv")
+fig, ax = plt.subplots(2, 1, figsize=(9, 4.2), sharex=True)
+renk = ["#6b7685", "#2bb3c9", "#e0a020", "#e0602a"]
+for a, p in zip(ax, ["P0", "P2"]):
+    d = tl[(tl.politika == p) & (tl.profil == "yeni") & (tl.zorluk == "orta") & (tl.episode == 0)]
+    a.plot(d.t, d.gercek_beceri, color="gray", lw=1, ls="--", label="gizli gerçek beceri (o kategori)")
+    a.plot(d.t, d.beceri_tahmin, color="tab:blue", lw=1.2, label="mentörün tahmini (BKT)")
+    a.scatter(d.t, d.beceri_tahmin, c=[renk[h] for h in d.yardim], s=10, zorder=3)
+    a.set_ylim(0, 1.02); a.set_ylabel("beceri"); a.set_title(names[p] + " · yeni başlayan · orta zorluk", fontsize=8)
+ax[0].legend(fontsize=7, loc="lower right"); ax[1].set_xlabel("deneme")
+plt.tight_layout(); save("zaman_cizelgesi")
+
+# --- Unity ici tekrar: ayni protokol C# ile (results/unity/unity_toplu_orta.csv)
+uf = RES / "unity" / "unity_toplu_orta.csv"
+if uf.exists():
+    u = pd.read_csv(uf)
+    lines = []
+    for p in ["P0", "P1", "P2", "P8", "S0", "S3"]:
+        us = u[u.politika == p].groupby("seed")["basari"].mean()
+        ps = seed_df[(seed_df.politika == p) & seed_df.profil.isin(prof3) & (seed_df.zorluk == "orta")].groupby("seed")["basari"].mean()
+        lines.append(f"{names[p]} & {ps.mean():.2f} $\\pm$ {ps.std(ddof=1):.2f} & {us.mean():.2f} $\\pm$ {us.std(ddof=1):.2f} \\\\")
+    open(TAB / "tablo_unity.tex", "w", encoding="utf8").write("\n".join(lines))
+    print(open(TAB / "tablo_unity.tex", encoding="utf8").read())
