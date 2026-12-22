@@ -5,3 +5,9 @@
 *.otf binary
 *.jpg binary
 *.woff2 binary
+
+# GitHub dil istatistiği: Unity'nin hazır paket dosyaları ve makale kodumuz sayılmasın
+AdaptiveMentor/Assets/TextMesh?Pro/** linguist-vendored
+AdaptiveMentor/Assets/Settings/** linguist-vendored
+paper/** linguist-documentation
+results/** linguist-generated
